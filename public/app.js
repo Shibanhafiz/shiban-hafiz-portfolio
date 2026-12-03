@@ -54,6 +54,7 @@
   document.querySelector('#footer-name').textContent = data.profile.name.toUpperCase();
 
   const stack = document.querySelector('#hero-stack');
+  stack.replaceChildren();
   data.heroTechnologies.forEach((technology) => {
     const item = make('li', 'tech-item');
     const icon = make('span', `tech-icon tech-${technology.tone}`, technology.icon);
@@ -63,6 +64,7 @@
   });
 
   const about = document.querySelector('#about-copy');
+  about.replaceChildren();
   data.profile.about.forEach((paragraph) => about.append(make('p', '', paragraph)));
 
   const facts = [
@@ -73,6 +75,7 @@
     ['LOCATION', data.profile.location]
   ];
   const aboutFacts = document.querySelector('#about-facts');
+  aboutFacts.replaceChildren();
   facts.forEach(([label, value]) => {
     const fact = make('div');
     fact.append(make('span', 'micro-label', label), make('strong', '', value));
@@ -80,6 +83,7 @@
   });
 
   const projectGrid = document.querySelector('#project-grid');
+  projectGrid.replaceChildren();
   data.projects.forEach((project) => {
     const card = make('article', 'project-card');
     card.setAttribute('aria-labelledby', `${project.id}-title`);
@@ -159,6 +163,7 @@
     const intro = document.querySelector('#open-description');
     if (intro) intro.textContent = openSource.description;
     const list = document.querySelector('#open-source-list');
+    list.replaceChildren();
     openSource.entries.forEach((entry) => {
       const item = make('div', 'contribution-item');
       item.append(make('h3', '', entry.title), make('p', '', entry.description));
@@ -169,6 +174,7 @@
   }
 
   const skillGroups = document.querySelector('#skill-groups');
+  skillGroups.replaceChildren();
   data.skills.forEach((group) => {
     const row = make('div', 'skill-row');
     const title = make('dt', 'skill-area', group.category.toUpperCase());
@@ -179,6 +185,7 @@
   });
 
   const projectSkillContainer = document.querySelector('#project-skill-evidence');
+  projectSkillContainer.replaceChildren();
   if (projectSkillContainer && data.projectSkillEvidence) {
     const evidence = data.projectSkillEvidence;
     const panel = make('aside', 'project-skill-evidence');
@@ -201,6 +208,7 @@
   }
 
   const journey = document.querySelector('#journey-list');
+  journey.replaceChildren();
   data.journey.forEach((item) => {
     const entry = make('li', 'timeline-item');
     entry.append(make('p', 'journey-year', item.year), make('h3', '', item.title));
@@ -210,9 +218,11 @@
   });
 
   const learning = document.querySelector('#learning-list');
+  learning.replaceChildren();
   data.learning.forEach((item) => learning.append(make('li', '', item)));
 
   const interests = document.querySelector('#interest-list');
+  interests.replaceChildren();
   data.interests.forEach((item) => interests.append(make('li', '', item)));
 
   document.querySelectorAll('[data-social]').forEach((link) => {
