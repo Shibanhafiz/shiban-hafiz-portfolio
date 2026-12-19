@@ -124,23 +124,55 @@ test('uses the configured server model and returns only the assistant reply', as
   assert.equal(JSON.stringify(res.body).includes('unit-test-only-not-a-real-key'), false);
 });
 
-test('passes prior conversation turns for follow-up context', async () => {
+test('provides the AITM mapping and verified education facts for short education questions', async () => {
+  process.env.GROQ_API_KEY = 'unit-test-only-not-a-real-key';
+  const cases = [
+    ['What is AITM?', 'AITM stands for Anjuman Institute of Technology and Management. It is in Bhatkal, Karnataka, India, where Shiban is pursuing his B.E. in Artificial Intelligence and Machine Learning.'],
+    ['Full form of AITM?', 'AITM stands for Anjuman Institute of Technology and Management, located in Bhatkal, Karnataka, India.'],
+    ['Which college does Shiban study at?', 'Shiban studies at Anjuman Institute of Technology and Management (AITM) in Bhatkal, Karnataka, India.'],
+    ['Where is his college located?', 'His college is in Bhatkal, Karnataka, India.'],
+    ['What course is he studying?', 'He is pursuing a B.E. in Artificial Intelligence and Machine Learning.']
+  ];
+
+  for (const [question, expectedReply] of cases) {
+    let payload;
+    global.fetch = async (_url, options) => {
+      payload = JSON.parse(options.body);
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: expectedReply } }] }) };
+    };
+
+    const res = await invoke(validMessages(question));
+    assert.equal(res.statusCode, 200, question);
+    assert.equal(res.body.reply, expectedReply, question);
+    assert.equal(payload.messages.at(-1).content, question);
+    assert.match(payload.messages[0].content, /AITM is the abbreviation for Anjuman Institute of Technology and Management/i);
+    assert.match(payload.messages[0].content, /lowercase.*punctuation-free/i);
+    assert.match(payload.messages[0].content, /prior user\/assistant turns.*follow-ups/i);
+    assert.match(payload.messages[0].content, /If the answer is in the portfolio facts.*instead of saying the information is unavailable/i);
+    assert.match(payload.messages[0].content, /Bhatkal, Karnataka, India/);
+    assert.match(payload.messages[0].content, /B\.E\. in Artificial Intelligence and Machine Learning/);
+  }
+});
+
+test('passes prior education context to lowercase, punctuation-free follow-up questions', async () => {
   process.env.GROQ_API_KEY = 'unit-test-only-not-a-real-key';
   let groqMessages;
   global.fetch = async (_url, options) => {
     groqMessages = JSON.parse(options.body).messages;
-    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'That is the follow-up.' } }] }) };
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'It is in Bhatkal, Karnataka, India.' } }] }) };
   };
 
-  await invoke({ messages: [
-    { role: 'user', content: 'Tell me about Harvex.' },
-    { role: 'assistant', content: 'It is a team prototype.' },
-    { role: 'user', content: 'What was Shiban’s contribution?' }
+  const res = await invoke({ messages: [
+    { role: 'user', content: 'what is aitm' },
+    { role: 'assistant', content: 'AITM stands for Anjuman Institute of Technology and Management.' },
+    { role: 'user', content: 'where is it located' }
   ] });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.reply, 'It is in Bhatkal, Karnataka, India.');
   assert.deepEqual(groqMessages.slice(1), [
-    { role: 'user', content: 'Tell me about Harvex.' },
-    { role: 'assistant', content: 'It is a team prototype.' },
-    { role: 'user', content: 'What was Shiban’s contribution?' }
+    { role: 'user', content: 'what is aitm' },
+    { role: 'assistant', content: 'AITM stands for Anjuman Institute of Technology and Management.' },
+    { role: 'user', content: 'where is it located' }
   ]);
 });
 
