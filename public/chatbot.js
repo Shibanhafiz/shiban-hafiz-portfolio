@@ -25,6 +25,111 @@
     return node;
   };
 
+  const appendInlineMarkdown = (parent, text) => {
+    let index = 0;
+    let buffer = '';
+    const flushText = () => {
+      if (!buffer) return;
+      parent.append(document.createTextNode(buffer));
+      buffer = '';
+    };
+
+    while (index < text.length) {
+      if (text[index] === '\n') {
+        flushText();
+        parent.append(document.createElement('br'));
+        index += 1;
+        continue;
+      }
+
+      if (text[index] === '`') {
+        const end = text.indexOf('`', index + 1);
+        if (end > index + 1 && !text.slice(index + 1, end).includes('\n')) {
+          flushText();
+          const code = document.createElement('code');
+          code.textContent = text.slice(index + 1, end);
+          parent.append(code);
+          index = end + 1;
+          continue;
+        }
+      }
+
+      const marker = text.startsWith('**', index) ? '**'
+        : text.startsWith('__', index) ? '__' : '';
+      if (marker) {
+        const end = text.indexOf(marker, index + marker.length);
+        if (end > index + marker.length && !text.slice(index + marker.length, end).includes('\n')) {
+          flushText();
+          const strong = document.createElement('strong');
+          appendInlineMarkdown(strong, text.slice(index + marker.length, end));
+          parent.append(strong);
+          index = end + marker.length;
+          continue;
+        }
+      }
+
+      buffer += text[index];
+      index += 1;
+    }
+
+    flushText();
+  };
+
+  const getListItem = (line) => {
+    const unordered = line.match(/^ {0,3}[-*+]\s+(.+)$/);
+    if (unordered) return { type: 'ul', text: unordered[1] };
+    const ordered = line.match(/^ {0,3}(\d+)[.)]\s+(.+)$/);
+    if (ordered) return { type: 'ol', start: Number(ordered[1]), text: ordered[2] };
+    return null;
+  };
+
+  const appendMarkdown = (container, markdown) => {
+    const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+    let index = 0;
+
+    while (index < lines.length) {
+      if (!lines[index].trim()) {
+        index += 1;
+        continue;
+      }
+
+      const heading = lines[index].match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+      if (heading) {
+        const element = document.createElement(`h${2 + heading[1].length}`);
+        appendInlineMarkdown(element, heading[2]);
+        container.append(element);
+        index += 1;
+        continue;
+      }
+
+      const firstItem = getListItem(lines[index]);
+      if (firstItem) {
+        const list = document.createElement(firstItem.type);
+        if (firstItem.type === 'ol' && firstItem.start !== 1) list.setAttribute('start', String(firstItem.start));
+        while (index < lines.length) {
+          const item = getListItem(lines[index]);
+          if (!item || item.type !== firstItem.type) break;
+          const listItem = document.createElement('li');
+          appendInlineMarkdown(listItem, item.text);
+          list.append(listItem);
+          index += 1;
+        }
+        container.append(list);
+        continue;
+      }
+
+      const paragraphLines = [];
+      while (index < lines.length && lines[index].trim()
+        && !lines[index].match(/^(#{1,3})\s+/) && !getListItem(lines[index])) {
+        paragraphLines.push(lines[index].trim());
+        index += 1;
+      }
+      const paragraph = document.createElement('p');
+      appendInlineMarkdown(paragraph, paragraphLines.join('\n'));
+      container.append(paragraph);
+    }
+  };
+
   const makeIcon = (paths) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
@@ -191,7 +296,10 @@
   const renderMessage = ({ role, text }) => {
     const bubble = make('article', `ask-shiban-message ask-shiban-message-${role}`);
     bubble.append(make('span', 'ask-shiban-message-sender', role === 'user' ? 'You' : 'Ask Shiban'));
-    bubble.append(make('p', 'ask-shiban-message-text', text));
+    const messageText = make('div', 'ask-shiban-message-text');
+    if (role === 'assistant') appendMarkdown(messageText, text);
+    else messageText.textContent = text;
+    bubble.append(messageText);
     messageLog.append(bubble);
   };
 
