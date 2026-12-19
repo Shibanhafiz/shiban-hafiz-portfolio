@@ -134,7 +134,27 @@
   text-transform: uppercase;
 }
 .ask-shiban-message-user .ask-shiban-message-sender { color: #e5cfc4; }
-.ask-shiban-message-text { margin: 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-shiban-message-text { margin: 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.ask-shiban-message-user .ask-shiban-message-text { white-space: pre-wrap; }
+.ask-shiban-message-text p { margin: 0 0 .55em; }
+.ask-shiban-message-text > :first-child { margin-top: 0; }
+.ask-shiban-message-text > :last-child { margin-bottom: 0; }
+.ask-shiban-message-text ul, .ask-shiban-message-text ol { margin: .2em 0 .6em; padding-inline-start: 1.35em; }
+.ask-shiban-message-text li + li { margin-top: .15em; }
+.ask-shiban-message-text h3, .ask-shiban-message-text h4, .ask-shiban-message-text h5 {
+  margin: .65em 0 .3em;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ask-shiban-message-text code {
+  padding: 0 .16em;
+  border-bottom: 1px solid var(--chat-rule);
+  font-family: var(--mono, 'DM Mono', Consolas, monospace);
+  font-size: .94em;
+}
+.ask-shiban-message-user .ask-shiban-message-text code { border-color: rgba(255, 255, 255, .4); }
 .ask-shiban-suggestions { flex: 0 0 auto; }
 .ask-shiban-suggestions-title { margin: 0 0 7px; font-size: 12px; font-weight: 600; line-height: 1.35; }
 .ask-shiban-suggestion-list {

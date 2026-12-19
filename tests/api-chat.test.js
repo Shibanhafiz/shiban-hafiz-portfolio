@@ -97,13 +97,14 @@ test('uses the configured server model and returns only the assistant reply', as
     return {
       ok: true,
       status: 200,
-      json: async () => ({ choices: [{ message: { content: 'Shiban is a second-year AIML student.' } }] })
+      json: async () => ({ choices: [{ message: { content: 'Shiban Hafiz is currently pursuing a B.E. in Artificial Intelligence and Machine Learning at Anjuman Institute of Technology and Management (AITM), Bhatkal, Karnataka. He is in his second year and expects to graduate in 2029.' } }] })
     };
   };
 
-  const res = await invoke(validMessages('Tell me about Shiban’s education.'));
+  const expectedEducationReply = 'Shiban Hafiz is currently pursuing a B.E. in Artificial Intelligence and Machine Learning at Anjuman Institute of Technology and Management (AITM), Bhatkal, Karnataka. He is in his second year and expects to graduate in 2029.';
+  const res = await invoke(validMessages('What is Shiban’s educational background?'));
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.body, { reply: 'Shiban is a second-year AIML student.' });
+  assert.deepEqual(res.body, { reply: expectedEducationReply });
   assert.equal(upstreamRequest.url, 'https://api.groq.com/openai/v1/chat/completions');
   assert.equal(upstreamRequest.options.headers.Authorization, 'Bearer unit-test-only-not-a-real-key');
 
@@ -112,7 +113,14 @@ test('uses the configured server model and returns only the assistant reply', as
   assert.equal(payload.max_completion_tokens, 512);
   assert.equal(payload.messages[0].role, 'system');
   assert.match(payload.messages[0].content, /Do not.*invent/i);
-  assert.equal(payload.messages[1].content, 'Tell me about Shiban’s education.');
+  assert.match(payload.messages[0].content, /answer the actual question directly/i);
+  assert.match(payload.messages[0].content, /Never claim to be the human Shiban/i);
+  assert.match(payload.messages[0].content, /Markdown only when useful/i);
+  assert.match(payload.messages[0].content, /Never emit HTML/i);
+  assert.match(payload.messages[0].content, /Anjuman Institute of Technology and Management \(AITM\)/);
+  assert.match(payload.messages[0].content, /second year.*graduate in 2029/i);
+  assert.match(payload.messages[0].content, /Do not add grades, honors or other qualifications/i);
+  assert.equal(payload.messages[1].content, 'What is Shiban’s educational background?');
   assert.equal(JSON.stringify(res.body).includes('unit-test-only-not-a-real-key'), false);
 });
 

@@ -7,10 +7,10 @@ window.PORTFOLIO = {
     intro: "I'm building full-stack and applied-AI projects while strengthening my software engineering foundations. I'm seeking an internship where I can contribute to a team and keep learning.",
     location: 'Bhatkal, Karnataka, India',
     year: 'Second-year',
-    school: 'AITM, Bhatkal',
+    school: 'Anjuman Institute of Technology and Management (AITM), Bhatkal',
     graduation: '2029',
     about: [
-      "I'm a second-year B.E. Artificial Intelligence and Machine Learning student at AITM, Bhatkal. I learn by building and refining practical software projects.",
+      "I'm a second-year B.E. Artificial Intelligence and Machine Learning student at Anjuman Institute of Technology and Management (AITM), Bhatkal. I learn by building and refining practical software projects.",
       "I'm strengthening my foundations in data structures, SQL, backend development and machine learning while exploring software engineering and applied AI."
     ]
   },
@@ -124,7 +124,7 @@ window.PORTFOLIO = {
     {
       year: '2026',
       title: 'Second-Year AIML Engineering Student',
-      place: 'AITM, Bhatkal',
+      place: 'Anjuman Institute of Technology and Management (AITM), Bhatkal',
       description: 'B.E. Artificial Intelligence and Machine Learning; expected graduation in 2029.'
     },
     {
